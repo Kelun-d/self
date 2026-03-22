@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f0f7ff;
+            --text-color: #333;
+            --light-text: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .edit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .edit-btn:hover {
+            background-color: #357abd;
+        }
+        
+        .editable {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .edit-form {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: var(--secondary-color);
+            border-radius: 5px;
+        }
+        
+        .edit-form input,
+        .edit-form textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+        
+        .edit-form input:focus,
+        .edit-form textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.8rem;
+            margin-top: -8px;
+            margin-bottom: 10px;
+        }
+        
+        .success-message {
+            color: #27ae60;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+        
+        .edit-form textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .save-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .cancel-btn {
+            background-color: #999;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-header h2 {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f9f9f9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #6aa9f4);
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .print-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .print-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* 打印样式 */
+        @media print {
+            body {
+                background-color: white;
+                font-size: 12pt;
+            }
+            
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            
+            header {
+                background: white;
+                color: var(--text-color);
+                padding: 30px 0;
+                border: 2px solid var(--primary-color);
+            }
+            
+            .avatar {
+                border: 2px solid var(--primary-color);
+            }
+            
+            .tag {
+                background-color: var(--secondary-color);
+                color: var(--primary-color);
+            }
+            
+            section {
+                box-shadow: none;
+                border: 1px solid var(--border-color);
+                margin-bottom: 20px;
+                page-break-inside: avoid;
+            }
+            
+            .edit-btn,
+            .print-btn {
+                display: none;
+            }
+            
+            .contact-link {
+                color: var(--text-color);
+                text-decoration: underline;
+                background-color: transparent;
+            }
+            
+            @page {
+                margin: 1cm;
+            }
+        }
+        
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: white;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: var(--primary-color);
+            box-shadow: var(--shadow);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .tag {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+            font-size: 1.5rem;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-item {
+            margin-bottom: 15px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: var(--light-text);
+            margin-bottom: 5px;
+        }
+        
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .skill {
+            background-color: var(--secondary-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: var(--secondary-color);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+        }
+        
+        .timeline-date {
+            color: var(--light-text);
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+        
+        .contact-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-color);
+            text-decoration: none;
+            padding: 8px 15px;
+            background-color: var(--secondary-color);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .contact-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .hobbies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .hobby {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            background-color: var(--secondary-color);
+            border-radius: 10px;
+            width: calc(25% - 12px);
+            text-align: center;
+        }
+        
+        .hobby-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .philosophy {
+            background-color: var(--secondary-color);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 40px 0;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            section {
+                padding: 20px;
+            }
+            
+            .hobby {
+                width: calc(50% - 10px);
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hobby {
+                width: 100%;
+            }
+            
+            .tags {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tag {
+                width: fit-content;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="print-btn" onclick="printPage()">打印/PDF</button>
+            <div class="section-header" style="justify-content: center; margin-bottom: 20px;">
+                <h1 id="name">张三</h1>
+                <button class="edit-btn" onclick="toggleEditForm('profile-form')">编辑</button>
+            </div>
+            <div class="avatar" id="avatar">张</div>
+            <div class="tags" id="tags-content">
+                <span class="tag">XX大学软件工程大三</span>
+                <span class="tag">前端学习者</span>
+                <span class="tag">数据分析爱好者</span>
+            </div>
+            <div class="edit-form" id="profile-form" style="display: none; max-width: 500px; margin: 20px auto;">
+                <input type="text" id="name-input" placeholder="姓名">
+                <input type="file" id="avatar-input" accept="image/*">
+                <textarea id="tags-input" placeholder="请输入标签，用逗号分隔"></textarea>
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveProfile()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('profile-form')">取消</button>
+                </div>
+            </div>
+        </header>
+        
+        <section>
+            <div class="section-header">
+                <h2>校园背景</h2>
+                <button class="edit-btn" onclick="toggleEditForm('education-form')">编辑</button>
+            </div>
+            <div class="info-grid" id="education-content">
+                <div class="info-item">
+                    <div class="info-label">学校专业</div>
+                    <div id="school-major">XX大学 计算机学院 软件工程专业</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">年级</div>
+                    <div id="grade">2024级 预计2028毕业</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">学历</div>
+                    <div id="degree">本科</div>
+                </div>
+            </div>
+            <div class="edit-form" id="education-form" style="display: none;">
+                <input type="text" id="school-major-input" placeholder="学校专业">
+                <input type="text" id="grade-input" placeholder="年级">
+                <input type="text" id="degree-input" placeholder="学历">
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveEducation()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('education-form')">取消</button>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <div class="section-header">
+                <h2>核心技能</h2>
+                <button class="edit-btn" onclick="toggleEditForm('skills-form')">编辑</button>
+            </div>
+            <div class="skills" id="skills-content">
+                <span class="skill">Python(熟练)</span>
+                <span class="skill">SQL(掌握)</span>
+                <span class="skill">HTML/CSS(基础)</span>
+                <span class="skill">Matlab(了解)</span>
+                <span class="skill">PPT制作</span>
+                <span class="skill">英语口语</span>
+            </div>
+            <div class="edit-form" id="skills-form" style="display: none;">
+                <textarea id="skills-input" placeholder="请输入技能，用逗号分隔"></textarea>
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveSkills()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('skills-form')">取消</button>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <div class="section-header">
+                <h2>核心课程</h2>
+                <button class="edit-btn" onclick="toggleEditForm('courses-form')">编辑</button>
+            </div>
+            <div class="info-grid" id="courses-content">
+                <div class="info-item">
+                    <div>数据结构</div>
+                </div>
+                <div class="info-item">
+                    <div>操作系统</div>
+                </div>
+                <div class="info-item">
+                    <div>机器学习（90+）</div>
+                </div>
+                <div class="info-item">
+                    <div>数据库原理</div>
+                </div>
+            </div>
+            <div class="edit-form" id="courses-form" style="display: none;">
+                <textarea id="courses-input" placeholder="请输入课程，每行一个"></textarea>
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveCourses()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('courses-form')">取消</button>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <div class="section-header">
+                <h2>校园实践</h2>
+                <button class="edit-btn" onclick="toggleEditForm('experience-form')">编辑</button>
+            </div>
+            <div class="timeline" id="experience-content">
+                <div class="timeline-item">
+                    <div class="timeline-date">2023-2024</div>
+                    <div>XX学院学生会宣传部干事</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2024.07-09</div>
+                    <div>XX公司产品部短期实习</div>
+                </div>
+            </div>
+            <div class="edit-form" id="experience-form" style="display: none;">
+                <textarea id="experience-input" placeholder="请输入实践经历，格式：日期|内容，每行一个"></textarea>
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveExperience()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('experience-form')">取消</button>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <div class="section-header">
+                <h2>竞赛/获奖</h2>
+                <button class="edit-btn" onclick="toggleEditForm('awards-form')">编辑</button>
+            </div>
+            <div class="timeline" id="awards-content">
+                <div class="timeline-item">
+                    <div class="timeline-date">2023</div>
+                    <div>CET-6（580+）</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2022</div>
+                    <div>计算机二级Python</div>
+                </div>
+            </div>
+            <div class="edit-form" id="awards-form" style="display: none;">
+                <textarea id="awards-input" placeholder="请输入获奖信息，格式：日期|内容，每行一个"></textarea>
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveAwards()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('awards-form')">取消</button>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <div class="section-header">
+                <h2>项目/成果</h2>
+                <button class="edit-btn" onclick="toggleEditForm('projects-form')">编辑</button>
+            </div>
+            <div class="timeline" id="projects-content">
+                <div class="timeline-item">
+                    <div>课程设计-图书管理系统（Java+MySQL，负责后端）</div>
+                </div>
+                <div class="timeline-item">
+                    <div>校园二手交易平台原型（Figma设计）</div>
+                </div>
+            </div>
+            <div class="edit-form" id="projects-form" style="display: none;">
+                <textarea id="projects-input" placeholder="请输入项目信息，每行一个"></textarea>
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveProjects()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('projects-form')">取消</button>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <div class="section-header">
+                <h2>学习计划</h2>
+                <button class="edit-btn" onclick="toggleEditForm('plan-form')">编辑</button>
+            </div>
+            <div class="info-item" id="plan-content">
+                <div>正在学习JavaWeb框架，计划2025年考取软件设计师证书</div>
+            </div>
+            <div class="edit-form" id="plan-form" style="display: none;">
+                <textarea id="plan-input" placeholder="请输入学习计划"></textarea>
+                <div class="form-actions">
+                    <button class="save-btn" onclick="savePlan()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('plan-form')">取消</button>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <div class="section-header">
+                <h2>兴趣爱好</h2>
+                <button class="edit-btn" onclick="toggleEditForm('hobbies-form')">编辑</button>
+            </div>
+            <div class="hobbies" id="hobbies-content">
+                <div class="hobby">
+                    <div class="hobby-icon">💻</div>
+                    <div>编程</div>
+                </div>
+                <div class="hobby">
+                    <div class="hobby-icon">📚</div>
+                    <div>阅读</div>
+                </div>
+                <div class="hobby">
+                    <div class="hobby-icon">📷</div>
+                    <div>摄影</div>
+                </div>
+                <div class="hobby">
+                    <div class="hobby-icon">🏃</div>
+                    <div>校园跑</div>
+                </div>
+            </div>
+            <div class="edit-form" id="hobbies-form" style="display: none;">
+                <textarea id="hobbies-input" placeholder="请输入兴趣爱好，用逗号分隔"></textarea>
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveHobbies()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('hobbies-form')">取消</button>
+                </div>
+            </div>
+            
+            <div class="philosophy" id="philosophy-content">
+                <h3>个人理念</h3>
+                <p>在学习中试错，在实践中成长</p>
+            </div>
+            <div class="edit-form" id="philosophy-form" style="display: none;">
+                <textarea id="philosophy-input" placeholder="请输入个人理念"></textarea>
+                <div class="form-actions">
+                    <button class="save-btn" onclick="savePhilosophy()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('philosophy-form')">取消</button>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <div class="section-header">
+                <h2>联系方式</h2>
+                <button class="edit-btn" onclick="toggleEditForm('contact-form')">编辑</button>
+            </div>
+            <div class="contact-links" id="contact-content">
+                <a href="mailto:zhangsan@xxu.edu.cn" class="contact-link">
+                    <span>📧</span>
+                    <span>zhangsan@xxu.edu.cn</span>
+                </a>
+                <a href="https://github.com/zhangsan" target="_blank" class="contact-link">
+                    <span>🐱</span>
+                    <span>github.com/zhangsan</span>
+                </a>
+                <a href="#" class="contact-link">
+                    <span>💬</span>
+                    <span>微信（备注：仅学习交流）</span>
+                </a>
+            </div>
+            <div class="edit-form" id="contact-form" style="display: none;">
+                <input type="text" id="email-input" placeholder="学校邮箱">
+                <input type="text" id="github-input" placeholder="GitHub地址">
+                <input type="text" id="wechat-input" placeholder="微信信息">
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveContact()">保存</button>
+                    <button class="cancel-btn" onclick="toggleEditForm('contact-form')">取消</button>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <script>
+        // 平滑滚动效果
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // 打印页面函数
+        function printPage() {
+            window.print();
+        }
+        
+        // 显示/隐藏编辑表单
+        function toggleEditForm(formId) {
+            const form = document.getElementById(formId);
+            const content = document.getElementById(formId.replace('-form', '-content'));
+            
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                content.style.display = 'none';
+                // 填充当前值
+                populateForm(formId);
+            } else {
+                form.style.display = 'none';
+                content.style.display = 'block';
+            }
+        }
+        
+        // 填充表单当前值
+        function populateForm(formId) {
+            switch(formId) {
+                case 'profile-form':
+                    document.getElementById('name-input').value = document.getElementById('name').textContent;
+                    const tags = Array.from(document.querySelectorAll('.tag')).map(tag => tag.textContent).join(', ');
+                    document.getElementById('tags-input').value = tags;
+                    break;
+                case 'education-form':
+                    document.getElementById('school-major-input').value = document.getElementById('school-major').textContent;
+                    document.getElementById('grade-input').value = document.getElementById('grade').textContent;
+                    document.getElementById('degree-input').value = document.getElementById('degree').textContent;
+                    break;
+                case 'skills-form':
+                    const skills = Array.from(document.querySelectorAll('.skill')).map(skill => skill.textContent).join(', ');
+                    document.getElementById('skills-input').value = skills;
+                    break;
+                case 'courses-form':
+                    const courses = Array.from(document.querySelectorAll('#courses-content .info-item div')).map(course => course.textContent).join('\n');
+                    document.getElementById('courses-input').value = courses;
+                    break;
+                case 'experience-form':
+                    const experiences = Array.from(document.querySelectorAll('#experience-content .timeline-item')).map(item => {
+                        const date = item.querySelector('.timeline-date').textContent;
+                        const content = item.querySelector('div:not(.timeline-date)').textContent;
+                        return date + '|' + content;
+                    }).join('\n');
+                    document.getElementById('experience-input').value = experiences;
+                    break;
+                case 'awards-form':
+                    const awards = Array.from(document.querySelectorAll('#awards-content .timeline-item')).map(item => {
+                        const date = item.querySelector('.timeline-date').textContent;
+                        const content = item.querySelector('div:not(.timeline-date)').textContent;
+                        return date + '|' + content;
+                    }).join('\n');
+                    document.getElementById('awards-input').value = awards;
+                    break;
+                case 'projects-form':
+                    const projects = Array.from(document.querySelectorAll('#projects-content .timeline-item div')).map(project => project.textContent).join('\n');
+                    document.getElementById('projects-input').value = projects;
+                    break;
+                case 'plan-form':
+                    document.getElementById('plan-input').value = document.querySelector('#plan-content div').textContent;
+                    break;
+                case 'hobbies-form':
+                    const hobbies = Array.from(document.querySelectorAll('#hobbies-content .hobby div:last-child')).map(hobby => hobby.textContent).join(', ');
+                    document.getElementById('hobbies-input').value = hobbies;
+                    break;
+                case 'philosophy-form':
+                    document.getElementById('philosophy-input').value = document.querySelector('#philosophy-content p').textContent;
+                    break;
+                case 'contact-form':
+                    const contactLinks = document.querySelectorAll('#contact-content .contact-link span:last-child');
+                    document.getElementById('email-input').value = contactLinks[0].textContent;
+                    document.getElementById('github-input').value = contactLinks[1].textContent;
+                    document.getElementById('wechat-input').value = contactLinks[2].textContent;
+                    break;
+            }
+        }
+        
+        // 显示错误信息
+        function showError(formId, message) {
+            const form = document.getElementById(formId);
+            let errorElement = form.querySelector('.error-message');
+            if (!errorElement) {
+                errorElement = document.createElement('div');
+                errorElement.className = 'error-message';
+                form.appendChild(errorElement);
+            }
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            
+            // 3秒后自动隐藏错误信息
+            setTimeout(() => {
+                errorElement.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 显示成功信息
+        function showSuccess(formId, message) {
+            const form = document.getElementById(formId);
+            let successElement = form.querySelector('.success-message');
+            if (!successElement) {
+                successElement = document.createElement('div');
+                successElement.className = 'success-message';
+                form.appendChild(successElement);
+            }
+            successElement.textContent = message;
+            successElement.style.display = 'block';
+            
+            // 2秒后自动隐藏成功信息
+            setTimeout(() => {
+                successElement.style.display = 'none';
+            }, 2000);
+        }
+        
+        // 验证邮箱格式
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        // 保存教育信息
+        function saveEducation() {
+            const schoolMajor = document.getElementById('school-major-input').value.trim();
+            const grade = document.getElementById('grade-input').value.trim();
+            const degree = document.getElementById('degree-input').value.trim();
+            
+            if (!schoolMajor || !grade || !degree) {
+                showError('education-form', '请填写所有必填字段');
+                return;
+            }
+            
+            document.getElementById('school-major').textContent = schoolMajor;
+            document.getElementById('grade').textContent = grade;
+            document.getElementById('degree').textContent = degree;
+            
+            showSuccess('education-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('education-form');
+            }, 1000);
+        }
+        
+        // 保存技能信息
+        function saveSkills() {
+            const skillsInput = document.getElementById('skills-input').value;
+            const skills = skillsInput.split(',').map(skill => skill.trim()).filter(skill => skill);
+            
+            if (skills.length === 0) {
+                showError('skills-form', '请至少填写一项技能');
+                return;
+            }
+            
+            const skillsContent = document.getElementById('skills-content');
+            skillsContent.innerHTML = skills.map(skill => `<span class="skill">${skill}</span>`).join('');
+            
+            showSuccess('skills-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('skills-form');
+            }, 1000);
+        }
+        
+        // 保存课程信息
+        function saveCourses() {
+            const coursesInput = document.getElementById('courses-input').value;
+            const courses = coursesInput.split('\n').map(course => course.trim()).filter(course => course);
+            
+            if (courses.length === 0) {
+                showError('courses-form', '请至少填写一门课程');
+                return;
+            }
+            
+            const coursesContent = document.getElementById('courses-content');
+            coursesContent.innerHTML = courses.map(course => `<div class="info-item"><div>${course}</div></div>`).join('');
+            
+            showSuccess('courses-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('courses-form');
+            }, 1000);
+        }
+        
+        // 保存实践经历
+        function saveExperience() {
+            const experienceInput = document.getElementById('experience-input').value;
+            const experiences = experienceInput.split('\n').map(exp => exp.trim()).filter(exp => exp);
+            
+            // 验证格式
+            const validExperiences = [];
+            for (const exp of experiences) {
+                if (exp.includes('|')) {
+                    validExperiences.push(exp);
+                } else {
+                    showError('experience-form', '请按照格式：日期|内容 填写实践经历');
+                    return;
+                }
+            }
+            
+            if (validExperiences.length === 0) {
+                showError('experience-form', '请至少填写一项实践经历');
+                return;
+            }
+            
+            const experienceContent = document.getElementById('experience-content');
+            experienceContent.innerHTML = validExperiences.map(exp => {
+                const [date, content] = exp.split('|').map(item => item.trim());
+                return `<div class="timeline-item"><div class="timeline-date">${date}</div><div>${content}</div></div>`;
+            }).join('');
+            
+            showSuccess('experience-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('experience-form');
+            }, 1000);
+        }
+        
+        // 保存获奖信息
+        function saveAwards() {
+            const awardsInput = document.getElementById('awards-input').value;
+            const awards = awardsInput.split('\n').map(award => award.trim()).filter(award => award);
+            
+            // 验证格式
+            const validAwards = [];
+            for (const award of awards) {
+                if (award.includes('|')) {
+                    validAwards.push(award);
+                } else {
+                    showError('awards-form', '请按照格式：日期|内容 填写获奖信息');
+                    return;
+                }
+            }
+            
+            if (validAwards.length === 0) {
+                showError('awards-form', '请至少填写一项获奖信息');
+                return;
+            }
+            
+            const awardsContent = document.getElementById('awards-content');
+            awardsContent.innerHTML = validAwards.map(award => {
+                const [date, content] = award.split('|').map(item => item.trim());
+                return `<div class="timeline-item"><div class="timeline-date">${date}</div><div>${content}</div></div>`;
+            }).join('');
+            
+            showSuccess('awards-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('awards-form');
+            }, 1000);
+        }
+        
+        // 保存项目信息
+        function saveProjects() {
+            const projectsInput = document.getElementById('projects-input').value;
+            const projects = projectsInput.split('\n').map(project => project.trim()).filter(project => project);
+            
+            if (projects.length === 0) {
+                showError('projects-form', '请至少填写一项项目信息');
+                return;
+            }
+            
+            const projectsContent = document.getElementById('projects-content');
+            projectsContent.innerHTML = projects.map(project => `<div class="timeline-item"><div>${project}</div></div>`).join('');
+            
+            showSuccess('projects-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('projects-form');
+            }, 1000);
+        }
+        
+        // 保存学习计划
+        function savePlan() {
+            const plan = document.getElementById('plan-input').value.trim();
+            
+            if (!plan) {
+                showError('plan-form', '请填写学习计划');
+                return;
+            }
+            
+            document.querySelector('#plan-content div').textContent = plan;
+            
+            showSuccess('plan-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('plan-form');
+            }, 1000);
+        }
+        
+        // 保存兴趣爱好
+        function saveHobbies() {
+            const hobbiesInput = document.getElementById('hobbies-input').value;
+            const hobbies = hobbiesInput.split(',').map(hobby => hobby.trim()).filter(hobby => hobby);
+            
+            if (hobbies.length === 0) {
+                showError('hobbies-form', '请至少填写一项兴趣爱好');
+                return;
+            }
+            
+            const hobbiesContent = document.getElementById('hobbies-content');
+            const icons = ['💻', '📚', '📷', '🏃', '🎵', '🎨', '⚽', '🍳'];
+            hobbiesContent.innerHTML = hobbies.map((hobby, index) => {
+                const icon = icons[index % icons.length];
+                return `<div class="hobby"><div class="hobby-icon">${icon}</div><div>${hobby}</div></div>`;
+            }).join('');
+            
+            showSuccess('hobbies-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('hobbies-form');
+            }, 1000);
+        }
+        
+        // 保存个人理念
+        function savePhilosophy() {
+            const philosophy = document.getElementById('philosophy-input').value.trim();
+            
+            if (!philosophy) {
+                showError('philosophy-form', '请填写个人理念');
+                return;
+            }
+            
+            document.querySelector('#philosophy-content p').textContent = philosophy;
+            
+            showSuccess('philosophy-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('philosophy-form');
+            }, 1000);
+        }
+        
+        // 保存联系方式
+        function saveContact() {
+            const email = document.getElementById('email-input').value.trim();
+            const github = document.getElementById('github-input').value.trim();
+            const wechat = document.getElementById('wechat-input').value.trim();
+            
+            if (!email || !github || !wechat) {
+                showError('contact-form', '请填写所有联系信息');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showError('contact-form', '请输入有效的邮箱地址');
+                return;
+            }
+            
+            const contactContent = document.getElementById('contact-content');
+            contactContent.innerHTML = `
+                <a href="mailto:${email}" class="contact-link">
+                    <span>📧</span>
+                    <span>${email}</span>
+                </a>
+                <a href="https://${github}" target="_blank" class="contact-link">
+                    <span>🐱</span>
+                    <span>${github}</span>
+                </a>
+                <a href="#" class="contact-link">
+                    <span>💬</span>
+                    <span>${wechat}</span>
+                </a>
+            `;
+            
+            showSuccess('contact-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('contact-form');
+            }, 1000);
+        }
+        
+        // 保存个人资料
+        function saveProfile() {
+            // 保存姓名
+            const name = document.getElementById('name-input').value.trim();
+            
+            if (!name) {
+                showError('profile-form', '请填写姓名');
+                return;
+            }
+            
+            document.getElementById('name').textContent = name;
+            
+            // 保存头像
+            const avatarInput = document.getElementById('avatar-input');
+            const avatar = document.getElementById('avatar');
+            if (avatarInput.files && avatarInput.files[0]) {
+                // 验证图片类型
+                const file = avatarInput.files[0];
+                const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                if (!validTypes.includes(file.type)) {
+                    showError('profile-form', '请上传有效的图片文件（JPEG、PNG、GIF）');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    avatar.style.backgroundImage = `url(${e.target.result})`;
+                    avatar.style.backgroundSize = 'cover';
+                    avatar.style.backgroundPosition = 'center';
+                    avatar.textContent = '';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // 如果没有选择图片，使用姓名的第一个字作为头像
+                avatar.style.backgroundImage = '';
+                avatar.textContent = name.charAt(0);
+            }
+            
+            // 保存标签
+            const tagsInput = document.getElementById('tags-input').value;
+            const tags = tagsInput.split(',').map(tag => tag.trim()).filter(tag => tag);
+            
+            if (tags.length === 0) {
+                showError('profile-form', '请至少填写一个标签');
+                return;
+            }
+            
+            const tagsContent = document.getElementById('tags-content');
+            tagsContent.innerHTML = tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+            
+            showSuccess('profile-form', '保存成功');
+            setTimeout(() => {
+                toggleEditForm('profile-form');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
